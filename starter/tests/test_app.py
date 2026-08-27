@@ -289,15 +289,17 @@ class TestHintRoute:
         """Verify a hint fills one empty editable cell and counts the hint."""
         client.get('/new')
 
-        response = client.get('/hint')
+        with client.session_transaction() as flask_session:
+            board = copy.deepcopy(flask_session['game']['puzzle'])
+        response = client.post('/hint', json={'board': board})
         data = response.get_json()
 
         assert response.status_code == 200, "Hint request should return 200"
         assert 'row' in data and 'col' in data and 'value' in data, "Hint should include a cell and value"
         with client.session_transaction() as flask_session:
             game = flask_session['game']
-            assert game['puzzle'][data['row']][data['col']] == data['value'], "Hint should fill the correct solution value"
-            assert game['puzzle'][data['row']][data['col']] != 0, "Hint should not leave the cell empty"
+            assert game['solution'][data['row']][data['col']] == data['value'], "Hint should return the correct solution value"
+            assert game['puzzle'][data['row']][data['col']] == 0, "Hint should not modify the session puzzle"
             assert game['hints_used'] >= 1, "Hint count should increase after a hint is used"
 
     def test_hint_does_not_touch_prefilled_cells(self, client):
@@ -306,13 +308,15 @@ class TestHintRoute:
 
         with client.session_transaction() as flask_session:
             original_puzzle = [row[:] for row in flask_session['game']['puzzle']]
-        response = client.get('/hint')
+        with client.session_transaction() as flask_session:
+            board = copy.deepcopy(flask_session['game']['puzzle'])
+        response = client.post('/hint', json={'board': board})
         data = response.get_json()
 
         assert response.status_code == 200, "Hint request should return 200"
         assert original_puzzle[data['row']][data['col']] == 0, "Hint must pick an empty cell"
         with client.session_transaction() as flask_session:
-            assert flask_session['game']['puzzle'][data['row']][data['col']] == data['value'], "The chosen empty cell should be filled with the correct value"
+            assert flask_session['game']['solution'][data['row']][data['col']] == data['value'], "The chosen empty cell should use the correct solution value"
 
     def test_hint_handles_no_empty_cells_gracefully(self, client):
         """Verify a no-empty-cell state returns a clean error instead of crashing."""
@@ -320,11 +324,35 @@ class TestHintRoute:
 
         with client.session_transaction() as flask_session:
             game = flask_session['game']
-            game['puzzle'] = [row[:] for row in game['solution']]
-            flask_session['game'] = game
+            board = copy.deepcopy(game['solution'])
 
-        response = client.get('/hint')
+        response = client.post('/hint', json={'board': board})
         data = response.get_json()
 
         assert response.status_code == 400, "No-empty-cell hint request should return 400"
         assert 'error' in data, "No-empty-cell hint should include an error message"
+
+    def test_hint_never_selects_player_entered_cell(self, client):
+        """Verify a hint selects only a cell still empty in the submitted board."""
+        client.get('/new')
+
+        with client.session_transaction() as flask_session:
+            game = flask_session['game']
+            board = copy.deepcopy(game['puzzle'])
+            solution = game['solution']
+            editable_cells = [
+                (row, col)
+                for row in range(9)
+                for col in range(9)
+                if game['original_puzzle'][row][col] == 0
+            ]
+
+        selected_empty_cell = editable_cells[0]
+        for row, col in editable_cells[1:]:
+            board[row][col] = solution[row][col]
+
+        response = client.post('/hint', json={'board': board})
+        data = response.get_json()
+
+        assert response.status_code == 200
+        assert (data['row'], data['col']) == selected_empty_cell

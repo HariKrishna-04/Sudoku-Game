@@ -29,20 +29,33 @@ def new_game():
     return jsonify({'puzzle': puzzle})
 
 
-@app.route('/hint')
+@app.route('/hint', methods=['POST'])
 def give_hint():
+    data = request.get_json(silent=True)
+    board = data.get('board') if isinstance(data, dict) else None
     game = get_current_game()
-    puzzle = game.get('puzzle')
     solution = game.get('solution')
 
     if solution is None:
         return jsonify({'error': 'No game in progress'}), 400
 
+    if (
+        not isinstance(board, list)
+        or len(board) != sudoku_logic.SIZE
+        or any(
+            not isinstance(row, list)
+            or len(row) != sudoku_logic.SIZE
+            or any(not isinstance(value, int) or isinstance(value, bool) or not 0 <= value <= sudoku_logic.SIZE for value in row)
+            for row in board
+        )
+    ):
+        return jsonify({'error': 'Board must be a 9x9 grid containing integers from 0 to 9'}), 400
+
     empty_cells = [
         (row, col)
         for row in range(sudoku_logic.SIZE)
         for col in range(sudoku_logic.SIZE)
-        if puzzle[row][col] == 0
+        if board[row][col] == 0 and game['original_puzzle'][row][col] == sudoku_logic.EMPTY
     ]
 
     if not empty_cells:
@@ -50,7 +63,6 @@ def give_hint():
 
     row, col = random.choice(empty_cells)
     value = solution[row][col]
-    puzzle[row][col] = value
     game['hints_used'] = game.get('hints_used', 0) + 1
     session['game'] = game
 

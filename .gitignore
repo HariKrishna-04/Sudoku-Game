@@ -14,3 +14,9 @@ __pycache__/
 
 # IDE/editor files
 .vscode/
+# Temporary test/debug files
+starter/pytest-final.txt
+starter/quick_test.py
+starter/quick_test_results.txt
+starter/test_results.txt
+starter/verify_refactoring.py

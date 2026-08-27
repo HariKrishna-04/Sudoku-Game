@@ -332,7 +332,11 @@ function renderPuzzle(puz) {
 }
 
 async function applyHint() {
-  const res = await fetch('/hint');
+  const res = await fetch('/hint', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ board: getBoardFromInputs() }),
+  });
   const data = await res.json();
   const msg = document.getElementById('message');
 
