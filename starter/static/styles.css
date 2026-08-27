@@ -96,7 +96,7 @@ h1 {
 }
 
 .sudoku-cell.incorrect {
-    background: var(--incorrect-background);
+    background: var(--incorrect-background) !important;
 }
 
 .sudoku-cell:nth-child(3),

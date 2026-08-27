@@ -201,7 +201,7 @@ def generate_puzzle(clues=35, difficulty=None):
     best_solution = None
     best_clue_diff = None
 
-    for _ in range(50):
+    for _ in range(100):
         # Step 1: Generate a complete valid solution
         board = create_empty_board()
         fill_board(board)

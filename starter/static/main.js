@@ -380,10 +380,6 @@ function applyCheckHighlights(incorrectSet) {
 
   for (let idx = 0; idx < inputs.length; idx += 1) {
     const input = inputs[idx];
-    if (input.disabled) {
-      continue;
-    }
-
     input.classList.remove('invalid');
     input.classList.remove('incorrect');
       input.setAttribute('aria-invalid', 'false');
