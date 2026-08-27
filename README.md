@@ -1,16 +1,27 @@
-# Refactor a Sudoku Game written in Python Flask
+# Sudoku Game with Python Flask
 
-Use this simple Sudoku game as a starting point to practice your skills with GitHub Copilot. The goal is to refactor the code to use modern technologies, while also adding new features and improving the overall user experience.
+This project is a responsive Sudoku game built with Python, Flask, HTML, CSS, and JavaScript. It generates valid puzzles with unique solutions and provides a complete playable experience in the browser.
+
+## Main Features
+
+- Easy, Medium, and Hard difficulty levels
+- Sudoku puzzle generation with a guaranteed unique solution
+- Hint support with marked hint cells
+- Check functionality with incorrect-entry feedback
+- Game timer with completion time tracking
+- Top 10 scoreboard using browser `localStorage`
+- Light and dark modes
+- Responsive 3x3 Sudoku grid for desktop and mobile screens
 
 ## Getting Started
 
 Follow these instructions to get a copy of the project up and running on your local machine.
 
-### Dependencies
+### Requirements and Prerequisites
 
 ```
-- Modern web browser (Chrome, Firefox, Edge, etc.)
 - Python 3
+- Modern web browser such as Chrome, Firefox, or Edge
 ```
 
 ### Installation
@@ -34,7 +45,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-6. Run the Flask app.
+6. Run the Flask application.
 
 ```bash
 python app.py
@@ -42,7 +53,25 @@ python app.py
 
 7. Open http://127.0.0.1:5000 in your browser.
 
-## Project Instructions
+## Running Tests
+
+From the `starter` directory, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -q
+```
+
+Current test result: **57 passed**.
+
+## GitHub Copilot Usage
+
+GitHub Copilot was used during development and review to help implement features, refactor the Sudoku logic, improve accessibility and responsive behavior, analyze test failures, and verify the completed project.
+
+## Screenshots and Evidence
+
+The `starter/Screenshots` folder contains the required Copilot prompts, implementation evidence, testing evidence, and review screenshots.
+
+## Original Project Instructions
 
 Use GitHub Copilot to refactor the code for this game to add more advanced features. The goal is to create a more modern and maintainable codebase and add additional functionality to the final product. You can use any combination of code completion and chat features, like Ask, Edit, or Agent modes.
 
